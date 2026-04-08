@@ -57,7 +57,7 @@ class YamlScenarioItem(pytest.Item):
     def runtest(self) -> None:
         settings = BDDSettings()
         runner = ScenarioRunner(settings=settings)
-        asyncio.get_event_loop().run_until_complete(runner.execute(self._scenario))
+        asyncio.run(runner.execute(self._scenario))
 
     def repr_failure(self, excinfo: Any) -> str:
         return str(excinfo.value)

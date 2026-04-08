@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from deepeval.test_case import ConversationalTestCase, LLMTestCase, Message
+from deepeval.test_case import ConversationalTestCase, LLMTestCase, Turn
 
 from bdd_framework.models import (
     CallableAssertion,
@@ -67,15 +67,15 @@ class DeepEvalEvaluator:
             else:
                 # Conversation-scoped: build ConversationalTestCase from full history
                 assert isinstance(result, ConversationResult)
-                messages = [
-                    Message(role=msg["role"], content=msg["content"])
+                turns = [
+                    Turn(role=msg["role"], content=msg["content"])
                     for turn in result.turns
                     for msg in [
                         {"role": "user", "content": turn.human_message},
                         {"role": "assistant", "content": turn.agent_response},
                     ]
                 ]
-                test_case = ConversationalTestCase(messages=messages)
+                test_case = ConversationalTestCase(turns=turns)
                 metric.measure(test_case)
         except Exception as exc:
             if "connection" in str(exc).lower() or "timeout" in str(exc).lower():

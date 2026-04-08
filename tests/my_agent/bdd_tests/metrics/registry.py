@@ -1,18 +1,25 @@
 from __future__ import annotations
 
-from deepeval.metrics import ContextualRelevancyMetric
-from deepeval.metrics.knowledge_retention import KnowledgeRetentionMetric
-from deepeval.metrics.conversational_g_eval import ConversationalGEval
+from deepeval.metrics import ContextualRelevancyMetric, ConversationalGEval
+from deepeval.metrics.knowledge_retention.knowledge_retention import KnowledgeRetentionMetric
+from deepeval.models import OllamaModel
 
 from bdd_framework.models import MetricAssertion, TurnResult
 from bdd_framework.registry import register_assertion, register_metric
+from bdd_framework.settings import BDDSettings
+
+_settings = BDDSettings()
+_judge = OllamaModel(
+    model=_settings.deepeval_judge_model,
+    base_url=_settings.deepeval_judge_base_url,
+)
 
 
 @register_metric("contextual_relevancy")
 def _():
     return MetricAssertion(
         name="contextual_relevancy",
-        metric=ContextualRelevancyMetric(model="ollama/qwen3.5:9b"),
+        metric=ContextualRelevancyMetric(model=_judge),
         threshold=0.7,
         scope="turn",
     )
@@ -22,7 +29,7 @@ def _():
 def _():
     return MetricAssertion(
         name="knowledge_retention",
-        metric=KnowledgeRetentionMetric(model="ollama/qwen3.5:9b"),
+        metric=KnowledgeRetentionMetric(model=_judge),
         threshold=0.8,
         scope="conversation",
     )
@@ -39,7 +46,7 @@ def _():
                 "Check that the assistant does not contradict itself across turns.",
                 "Verify that responses are contextually grounded in prior turns.",
             ],
-            model="ollama/qwen3.5:9b",
+            model=_judge,
         ),
         threshold=0.75,
         scope="conversation",

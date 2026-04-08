@@ -1,12 +1,21 @@
 import pytest
 
+from deepeval.metrics.knowledge_retention.knowledge_retention import KnowledgeRetentionMetric
+from deepeval.models import OllamaModel
+
 from bdd_framework.models import HumanTurn, MetricAssertion, Scenario
-from deepeval.metrics.knowledge_retention import KnowledgeRetentionMetric
+from bdd_framework.settings import BDDSettings
+
+_settings = BDDSettings()
+_judge = OllamaModel(
+    model=_settings.deepeval_judge_model,
+    base_url=_settings.deepeval_judge_base_url,
+)
 
 # Pinned with a stricter threshold for this specific scenario
 _knowledge_retention_strict = MetricAssertion(
     name="knowledge_retention_strict",
-    metric=KnowledgeRetentionMetric(model="ollama/qwen3.5:9b"),
+    metric=KnowledgeRetentionMetric(model=_judge),
     threshold=0.9,
     scope="conversation",
 )
