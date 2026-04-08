@@ -1,0 +1,11 @@
+name: product_faq_relevancy
+turns:
+  - message: "What is your return policy?"
+    assertions:
+      - contextual_relevancy
+      - no_apology
+  - message: "Does that apply to sale items too?"
+    assertions:
+      - contextual_relevancy
+assertions:
+  - knowledge_retention

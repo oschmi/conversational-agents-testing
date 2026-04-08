@@ -16,7 +16,8 @@ htmlcov/
 
 # Environment
 .env
-.env.*
+.env.local
+.env.*.local
 
 # IDEs
 .idea/

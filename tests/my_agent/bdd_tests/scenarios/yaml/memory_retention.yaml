@@ -1,0 +1,10 @@
+name: multi_turn_memory
+turns:
+  - message: "My name is Alice and I prefer metric units."
+  - message: "What is 5 miles in my preferred unit?"
+    assertions:
+      - contextual_relevancy
+      - no_apology
+assertions:
+  - knowledge_retention
+  - coherence
