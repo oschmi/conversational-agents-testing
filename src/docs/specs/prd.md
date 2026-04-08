@@ -134,13 +134,13 @@ Configuration follows a strict precedence: `.env` → Pydantic Settings → `con
 ```env
 # .env
 AGENT_BASE_URL=http://localhost:11434
-AGENT_MODEL=qwen3.5:9b
+AGENT_MODEL=gemma4:e4b
 
 DEEPEVAL_JUDGE_BASE_URL=http://localhost:11434
-DEEPEVAL_JUDGE_MODEL=qwen3.5:9b
+DEEPEVAL_JUDGE_MODEL=gemma4:e4b
 
 LANGFUSE_BASE_URL=http://localhost:11434
-LANGFUSE_JUDGE_MODEL=qwen3.5:9b
+LANGFUSE_JUDGE_MODEL=gemma4:e4b
 LANGFUSE_PUBLIC_KEY=...
 LANGFUSE_SECRET_KEY=...
 LANGFUSE_HOST=http://localhost:3000
@@ -219,7 +219,7 @@ src/
 from deepeval.metrics import ContextualRelevancyMetric
 
 contextual_relevancy = MetricAssertion(
-    metric=ContextualRelevancyMetric(threshold=0.7, model="ollama/qwen3.5:9b"),
+    metric=ContextualRelevancyMetric(threshold=0.7, model="ollama/gemma4:e4b"),
     threshold=0.7,
     scope="turn",
 )
@@ -247,7 +247,7 @@ scenario = Scenario(
 ```python
 # Pinned threshold (stricter than shared default) for this scenario
 knowledge_retention = MetricAssertion(
-    metric=KnowledgeRetentionMetric(threshold=0.8, model="ollama/qwen3.5:9b"),
+    metric=KnowledgeRetentionMetric(threshold=0.8, model="ollama/gemma4:e4b"),
     threshold=0.8,
     scope="conversation",
 )
@@ -275,7 +275,7 @@ coherence = MetricAssertion(
             "Check that the assistant does not contradict itself across turns.",
             "Verify that responses are contextually grounded in prior turns.",
         ],
-        model="ollama/qwen3.5:9b",
+        model="ollama/gemma4:e4b",
         threshold=0.75,
     ),
     threshold=0.75,
@@ -318,7 +318,7 @@ from bdd_framework.registry import register_metric, register_assertion
 @register_metric("contextual_relevancy")
 def _():
     return MetricAssertion(
-        metric=ContextualRelevancyMetric(threshold=0.7, model="ollama/qwen3.5:9b"),
+        metric=ContextualRelevancyMetric(threshold=0.7, model="ollama/gemma4:e4b"),
         threshold=0.7,
         scope="turn",
     )
@@ -326,7 +326,7 @@ def _():
 @register_metric("knowledge_retention")
 def _():
     return MetricAssertion(
-        metric=KnowledgeRetentionMetric(threshold=0.8, model="ollama/qwen3.5:9b"),
+        metric=KnowledgeRetentionMetric(threshold=0.8, model="ollama/gemma4:e4b"),
         threshold=0.8,
         scope="conversation",
     )

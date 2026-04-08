@@ -10,6 +10,7 @@ _settings = BDDSettings()
 _judge = OllamaModel(
     model=_settings.deepeval_judge_model,
     base_url=_settings.deepeval_judge_base_url,
+    generation_kwargs={"think": False},
 )
 
 # Pinned with a stricter threshold for this specific scenario

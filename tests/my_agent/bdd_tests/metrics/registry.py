@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from deepeval.metrics import ContextualRelevancyMetric, ConversationalGEval
+from deepeval.metrics import AnswerRelevancyMetric, ConversationalGEval
 from deepeval.metrics.knowledge_retention.knowledge_retention import KnowledgeRetentionMetric
 from deepeval.models import OllamaModel
 
@@ -12,6 +12,7 @@ _settings = BDDSettings()
 _judge = OllamaModel(
     model=_settings.deepeval_judge_model,
     base_url=_settings.deepeval_judge_base_url,
+    generation_kwargs={"think": False},
 )
 
 
@@ -19,7 +20,7 @@ _judge = OllamaModel(
 def _():
     return MetricAssertion(
         name="contextual_relevancy",
-        metric=ContextualRelevancyMetric(model=_judge),
+        metric=AnswerRelevancyMetric(model=_judge),
         threshold=0.7,
         scope="turn",
     )

@@ -153,7 +153,7 @@ class _LangfuseEvaluator:
             "model": self._settings.langfuse_judge_model,
             "prompt": prompt,
             "stream": False,
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, "think": False},
         }
         async with httpx.AsyncClient(timeout=120.0) as client:
             response = await client.post(

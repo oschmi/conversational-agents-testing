@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import uuid
+
 import httpx
 
 from bdd_framework.models import TurnResult
@@ -33,6 +35,7 @@ class AgentClient:
         payload = {
             "model": self._settings.agent_model,
             "input": list(self._history),
+            "options": {"think": False},
         }
 
         headers: dict[str, str] = {}
@@ -52,19 +55,20 @@ class AgentClient:
         if response.status_code >= 400:
             raise AgentHTTPError(response.status_code, response.text)
 
-        if turn_index == 0 and "x-session-id" not in response.headers:
-            raise SessionIdMissingError(
-                "Agent did not return X-Session-Id on the first turn. "
-                "Cannot chain subsequent turns."
-            )
-
         if "x-session-id" in response.headers:
             self._session_id = response.headers["x-session-id"]
+        elif turn_index == 0:
+            # Agent (e.g. Ollama) does not issue session IDs — generate one locally.
+            self._session_id = str(uuid.uuid4())
 
         data = response.json()
-        agent_response: str = data.get("output", "") or data.get("choices", [{}])[0].get(
-            "message", {}
-        ).get("content", "")
+        # Responses API shape:  { "output_text": "..." }
+        # Chat completions shape: { "choices": [{"message": {"content": "..."}}] }
+        agent_response: str = (
+            data.get("output_text")
+            or data.get("choices", [{}])[0].get("message", {}).get("content", "")
+            or ""
+        )
 
         self._history.append({"role": "assistant", "content": agent_response})
 
