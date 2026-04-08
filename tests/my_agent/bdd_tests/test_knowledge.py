@@ -6,7 +6,7 @@ from deepeval.metrics.knowledge_retention import KnowledgeRetentionMetric
 # Pinned with a stricter threshold for this specific scenario
 _knowledge_retention_strict = MetricAssertion(
     name="knowledge_retention_strict",
-    metric=KnowledgeRetentionMetric(model="ollama/llama3"),
+    metric=KnowledgeRetentionMetric(model="ollama/qwen3.5:9b"),
     threshold=0.9,
     scope="conversation",
 )

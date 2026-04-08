@@ -524,20 +524,20 @@ Feature: Configuration loading and precedence
   So that CI overrides work without modifying source files
 
   Scenario: .env file is loaded as the base configuration
-    Given a .env file with AGENT_MODEL=llama3
+    Given a .env file with AGENT_MODEL=qwen3.5:9b
     And no environment variable AGENT_MODEL is set
     And conftest.py does not override agent_model
     When BDDSettings is instantiated
-    Then settings.agent_model equals "llama3"
+    Then settings.agent_model equals "qwen3.5:9b"
 
   Scenario: Environment variable overrides .env
-    Given a .env file with AGENT_MODEL=llama3
+    Given a .env file with AGENT_MODEL=qwen3.5:9b
     And the environment variable AGENT_MODEL=mistral is set
     When BDDSettings is instantiated
     Then settings.agent_model equals "mistral"
 
   Scenario: conftest.py constructor override takes highest precedence
-    Given a .env file with AGENT_MODEL=llama3
+    Given a .env file with AGENT_MODEL=qwen3.5:9b
     And the environment variable AGENT_MODEL=mistral is set
     And conftest.py constructs BDDSettings(agent_model="phi3")
     When BDDSettings is instantiated

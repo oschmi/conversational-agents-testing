@@ -42,13 +42,13 @@ cp .env.example .env
 
 ```env
 AGENT_BASE_URL=http://localhost:8000
-AGENT_MODEL=llama3
+AGENT_MODEL=qwen3.5:9b
 
 DEEPEVAL_JUDGE_BASE_URL=http://localhost:11434
-DEEPEVAL_JUDGE_MODEL=llama3
+DEEPEVAL_JUDGE_MODEL=qwen3.5:9b
 
 LANGFUSE_JUDGE_BASE_URL=http://localhost:11434
-LANGFUSE_JUDGE_MODEL=llama3
+LANGFUSE_JUDGE_MODEL=qwen3.5:9b
 LANGFUSE_PUBLIC_KEY=
 LANGFUSE_SECRET_KEY=
 LANGFUSE_HOST=http://localhost:3000
@@ -128,7 +128,7 @@ from bdd_framework.registry import register_metric, register_assertion
 def _():
     return MetricAssertion(
         name="contextual_relevancy",
-        metric=ContextualRelevancyMetric(model="ollama/llama3"),
+        metric=ContextualRelevancyMetric(model="ollama/qwen3.5:9b"),
         threshold=0.7,
         scope="turn",
     )
@@ -158,7 +158,7 @@ from deepeval.metrics.knowledge_retention import KnowledgeRetentionMetric
 
 strict = MetricAssertion(
     name="knowledge_retention_strict",
-    metric=KnowledgeRetentionMetric(model="ollama/llama3"),
+    metric=KnowledgeRetentionMetric(model="ollama/qwen3.5:9b"),
     threshold=0.9,
     scope="conversation",
 )

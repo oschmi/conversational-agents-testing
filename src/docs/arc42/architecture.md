@@ -328,8 +328,8 @@ C4Container
   }
 
   System_Boundary(ollama_host, "Ollama Host (local or remote)") {
-    Container(ollama_agent_m, "Agent Model", "Ollama", "Model serving agent responses (e.g. llama3)")
-    Container(ollama_judge_m, "Judge Model", "Ollama", "Model used by deepeval and Langfuse for evaluation (e.g. llama3)")
+    Container(ollama_agent_m, "Agent Model", "Ollama", "Model serving agent responses (e.g. qwen3.5:9b)")
+    Container(ollama_judge_m, "Judge Model", "Ollama", "Model used by deepeval and Langfuse for evaluation (e.g. qwen3.5:9b)")
   }
 
   System_Boundary(agent_host, "Agent Host (local or remote)") {

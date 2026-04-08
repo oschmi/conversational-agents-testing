@@ -12,7 +12,7 @@ from bdd_framework.registry import register_assertion, register_metric
 def _():
     return MetricAssertion(
         name="contextual_relevancy",
-        metric=ContextualRelevancyMetric(model="ollama/llama3"),
+        metric=ContextualRelevancyMetric(model="ollama/qwen3.5:9b"),
         threshold=0.7,
         scope="turn",
     )
@@ -22,7 +22,7 @@ def _():
 def _():
     return MetricAssertion(
         name="knowledge_retention",
-        metric=KnowledgeRetentionMetric(model="ollama/llama3"),
+        metric=KnowledgeRetentionMetric(model="ollama/qwen3.5:9b"),
         threshold=0.8,
         scope="conversation",
     )
@@ -39,7 +39,7 @@ def _():
                 "Check that the assistant does not contradict itself across turns.",
                 "Verify that responses are contextually grounded in prior turns.",
             ],
-            model="ollama/llama3",
+            model="ollama/qwen3.5:9b",
         ),
         threshold=0.75,
         scope="conversation",

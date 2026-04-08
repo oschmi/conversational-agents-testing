@@ -3,13 +3,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class BDDSettings(BaseSettings):
     agent_base_url: str = "http://localhost:8000"
-    agent_model: str = "llama3"
+    agent_model: str = "qwen3.5:9b"
 
     deepeval_judge_base_url: str = "http://localhost:11434"
-    deepeval_judge_model: str = "llama3"
+    deepeval_judge_model: str = "qwen3.5:9b"
 
     langfuse_judge_base_url: str = "http://localhost:11434"
-    langfuse_judge_model: str = "llama3"
+    langfuse_judge_model: str = "qwen3.5:9b"
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
     langfuse_host: str = ""
