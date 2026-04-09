@@ -15,9 +15,9 @@ class ScenarioRunner:
         self._deepeval = DeepEvalEvaluator(settings)
         self._langfuse = make_langfuse_evaluator(settings)
 
-    async def execute(self, scenario: Scenario) -> ConversationResult:
+    async def execute(self, scenario: Scenario, session_id: str | None = None) -> ConversationResult:
         client = AgentClient(self._settings)
-        await self._langfuse.open_trace(scenario.name)
+        await self._langfuse.open_trace(scenario.name, session_id=session_id)
 
         failures: list[tuple[str, AssertionResult]] = []  # (scope_label, result)
         turn_results = []

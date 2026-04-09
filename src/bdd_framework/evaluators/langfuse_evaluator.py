@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from opentelemetry import context as otel_context
+from opentelemetry import trace as otel_trace_api
+
 from bdd_framework.models import (
     CallableAssertion,
     ConversationResult,
@@ -14,7 +17,7 @@ AssertionResult = tuple[str, bool, str]  # (name, passed, reason)
 class _NoOpEvaluator:
     """Returned when Langfuse is not configured. All methods are no-ops."""
 
-    async def open_trace(self, scenario_name: str) -> None:
+    async def open_trace(self, scenario_name: str, session_id: str | None = None) -> None:
         pass
 
     async def open_span(self, turn_result: TurnResult) -> None:
@@ -48,17 +51,26 @@ class _LangfuseEvaluator:
             host=settings.langfuse_host,
         )
         self._trace_id: str | None = None
+        self._trace_span = None
         self._span = None
+        self._otel_ctx_token = None
 
-    async def open_trace(self, scenario_name: str) -> None:
-        self._trace_id = self._client.create_trace_id()
+    async def open_trace(self, scenario_name: str, session_id: str | None = None) -> None:
         self._trace_span = self._client.start_observation(
             name=scenario_name,
             as_type="span",
             metadata={"scenario": scenario_name},
         )
+        self._trace_id = self._trace_span.trace_id
+        if session_id:
+            self._trace_span._otel_span.set_attribute("session.id", session_id)
+        # Attach the root span as the active OTel context so all child spans
+        # are automatically nested under it without needing explicit trace_context.
+        ctx = otel_trace_api.set_span_in_context(self._trace_span._otel_span)
+        self._otel_ctx_token = otel_context.attach(ctx)
 
     async def open_span(self, turn_result: TurnResult) -> None:
+        # No explicit trace_context needed — the root span context is active.
         self._span = self._client.start_observation(
             name=f"turn_{turn_result.turn_index}",
             as_type="span",
@@ -110,10 +122,17 @@ class _LangfuseEvaluator:
         score, reason = self._parse_judge_response(response, assertion.threshold)
 
         if self._trace_id:
+            # Link turn scores to the current turn span; conversation scores to the root span.
+            observation_id = (
+                self._span.id if isinstance(result, TurnResult) and self._span
+                else self._trace_span.id if self._trace_span
+                else None
+            )
             self._client.create_score(
                 name=assertion.name,
                 value=score,
                 trace_id=self._trace_id,
+                observation_id=observation_id,
                 comment=reason,
             )
 
@@ -177,7 +196,10 @@ class _LangfuseEvaluator:
         return score, reason
 
     async def close_trace(self) -> None:
-        if hasattr(self, "_trace_span") and self._trace_span:
+        if self._otel_ctx_token is not None:
+            otel_context.detach(self._otel_ctx_token)
+            self._otel_ctx_token = None
+        if self._trace_span is not None:
             self._trace_span.end()
         self._client.flush()
 

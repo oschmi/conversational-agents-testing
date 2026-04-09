@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,14 @@ from bdd_framework.runner import ScenarioRunner
 from bdd_framework.settings import BDDSettings
 from bdd_framework.yaml_loader import YAMLSchemaError, load_scenario
 
+# One session ID shared across the entire pytest invocation.
+_pytest_session_id: str | None = None
+
+
+def pytest_sessionstart(session: Any) -> None:
+    global _pytest_session_id
+    _pytest_session_id = str(uuid.uuid4())
+
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -22,11 +31,16 @@ def bdd_settings() -> BDDSettings:
     return BDDSettings()
 
 
+@pytest.fixture(scope="session")
+def bdd_session_id() -> str:
+    return _pytest_session_id or str(uuid.uuid4())
+
+
 @pytest.fixture
-def run_scenario(bdd_settings: BDDSettings):
+def run_scenario(bdd_settings: BDDSettings, bdd_session_id: str):
     async def _run(scenario: Scenario):
         runner = ScenarioRunner(settings=bdd_settings)
-        return await runner.execute(scenario)
+        return await runner.execute(scenario, session_id=bdd_session_id)
 
     return _run
 
@@ -57,7 +71,7 @@ class YamlScenarioItem(pytest.Item):
     def runtest(self) -> None:
         settings = BDDSettings()
         runner = ScenarioRunner(settings=settings)
-        asyncio.run(runner.execute(self._scenario))
+        asyncio.run(runner.execute(self._scenario, session_id=_pytest_session_id))
 
     def repr_failure(self, excinfo: Any) -> str:
         return str(excinfo.value)

@@ -8,4 +8,4 @@ turns:
     assertions:
       - contextual_relevancy
 assertions:
-  - knowledge_retention
+  - coherence
