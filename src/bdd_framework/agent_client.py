@@ -23,6 +23,31 @@ class SessionIdMissingError(Exception):
     pass
 
 
+def _extract_response_text(data: dict) -> str:
+    """Extract the assistant text from an OpenAI Responses API payload.
+
+    Handles three shapes:
+    - Responses API (Ollama): output[] array with type=message items
+    - Responses API (OpenAI SDK): top-level output_text shorthand
+    - Chat completions fallback: choices[0].message.content
+    """
+    # Responses API — iterate output array, find message item, extract text
+    for item in data.get("output", []):
+        if item.get("type") == "message":
+            for content in item.get("content", []):
+                if content.get("type") == "output_text":
+                    text = content.get("text", "")
+                    if text:
+                        return text
+
+    # OpenAI SDK shorthand
+    if data.get("output_text"):
+        return data["output_text"]
+
+    # Chat completions fallback
+    return data.get("choices", [{}])[0].get("message", {}).get("content", "") or ""
+
+
 class AgentClient:
     def __init__(self, settings: BDDSettings) -> None:
         self._settings = settings
@@ -35,7 +60,7 @@ class AgentClient:
         payload = {
             "model": self._settings.agent_model,
             "input": list(self._history),
-            "options": {"think": False},
+            "think": False,
         }
 
         headers: dict[str, str] = {}
@@ -62,13 +87,7 @@ class AgentClient:
             self._session_id = str(uuid.uuid4())
 
         data = response.json()
-        # Responses API shape:  { "output_text": "..." }
-        # Chat completions shape: { "choices": [{"message": {"content": "..."}}] }
-        agent_response: str = (
-            data.get("output_text")
-            or data.get("choices", [{}])[0].get("message", {}).get("content", "")
-            or ""
-        )
+        agent_response = _extract_response_text(data)
 
         self._history.append({"role": "assistant", "content": agent_response})
 

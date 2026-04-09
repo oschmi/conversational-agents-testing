@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 from deepeval.test_case import ConversationalTestCase, LLMTestCase, Turn
 
 from bdd_framework.models import (
@@ -56,6 +58,8 @@ class DeepEvalEvaluator:
             return assertion.name, passed, reason
 
         # MetricAssertion — build the appropriate deepeval test case
+        # metric.measure() is synchronous and blocking; run in a thread to avoid
+        # blocking the asyncio event loop during Ollama LLM calls.
         try:
             metric = assertion.metric
             if assertion.scope == "turn" and isinstance(result, TurnResult):
@@ -63,7 +67,7 @@ class DeepEvalEvaluator:
                     input=result.human_message,
                     actual_output=result.agent_response,
                 )
-                metric.measure(test_case)
+                await asyncio.to_thread(metric.measure, test_case)
             else:
                 # Conversation-scoped: build ConversationalTestCase from full history
                 assert isinstance(result, ConversationResult)
@@ -76,7 +80,7 @@ class DeepEvalEvaluator:
                     ]
                 ]
                 test_case = ConversationalTestCase(turns=turns)
-                metric.measure(test_case)
+                await asyncio.to_thread(metric.measure, test_case)
         except Exception as exc:
             if "connection" in str(exc).lower() or "timeout" in str(exc).lower():
                 raise JudgeConnectionError(
